@@ -3,131 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Finance Dashboard</title>
+    <title>Smart Finance Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        body { background-color: #f3f4f6; font-family: 'Segoe UI', sans-serif; }
-        .card { transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
-        .loader { border-top-color: #3498db; -webkit-animation: spinner 1.5s linear infinite; animation: spinner 1.5s linear infinite; }
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f2f5; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Card Hover Effects */
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        /* Glassmorphism for Form */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Loading Spinner */
+        .loader { border-top-color: #6366f1; -webkit-animation: spinner 1s linear infinite; animation: spinner 1s linear infinite; }
         @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
-<body class="pb-20">
+<body class="text-gray-800 pb-20">
 
-    <nav class="bg-blue-600 text-white p-4 shadow-lg sticky top-0 z-50">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold"><i class="fas fa-wallet mr-2"></i>My Finance</h1>
-            <button onclick="fetchData()" class="text-sm bg-blue-700 px-3 py-1 rounded hover:bg-blue-800"><i class="fas fa-sync-alt"></i> Refresh</button>
-        </div>
-    </nav>
-
-    <div class="container mx-auto p-4">
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
-                <div class="text-gray-500 text-sm">Cash In Hand (Net)</div>
-                <div class="text-2xl font-bold text-gray-800" id="netCash">0 ৳</div>
-            </div>
-            <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
-                <div class="text-gray-500 text-sm">Total Assets (DPS/FDR/Given)</div>
-                <div class="text-2xl font-bold text-gray-800" id="totalAssets">0 ৳</div>
-            </div>
-             <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-red-500">
-                <div class="text-gray-500 text-sm">Total Liabilities (Loans)</div>
-                <div class="text-2xl font-bold text-gray-800" id="totalLiabilities">0 ৳</div>
-            </div>
-             <div class="card bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
-                <div class="text-gray-500 text-sm">Expense (All Time)</div>
-                <div class="text-2xl font-bold text-gray-800" id="totalExpense">0 ৳</div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
-            <h2 class="text-lg font-bold mb-4 text-gray-700"><i class="fas fa-plus-circle"></i> Add New Entry</h2>
-            <form id="entryForm" class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Date</label>
-                        <input type="date" id="date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 p-2 border">
+    <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 pb-24 pt-8 shadow-xl rounded-b-[2rem]">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                        <i class="fas fa-chart-pie text-white text-2xl"></i>
                     </div>
-
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Type</label>
-                        <select id="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" onchange="updateCategories()">
-                            <option value="Income">Income (+)</option>
-                            <option value="Expense">Expense (-)</option>
-                            <option value="Asset">Asset/Savings (Deposit)</option>
-                            <option value="Liability">Loan Taken (Debt)</option>
-                            <option value="Receivable">Loan Given (Receivable)</option>
-                            <option value="Repayment">Loan Repayment (Paying Debt)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Category / Source</label>
-                        <select id="category" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
-                            </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Amount</label>
-                        <input type="number" id="amount" required placeholder="0.00" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700">Description</label>
-                        <input type="text" id="desc" placeholder="Details..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                        <h1 class="text-2xl font-bold text-white tracking-wide">Finance Pro</h1>
+                        <p class="text-indigo-100 text-xs opacity-80">Manage your wealth wisely</p>
                     </div>
                 </div>
-
-                <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition">
-                    Save Entry
+                <button onclick="fetchData()" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 backdrop-blur-md shadow-lg">
+                    <i class="fas fa-sync-alt animate-spin-slow"></i> Refresh
                 </button>
-            </form>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h2 class="text-lg font-bold mb-4 text-gray-700">Recent Transactions</h2>
-            <div id="loading" class="hidden text-center py-4"><div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8 mx-auto"></div></div>
+            </div>
             
-            <div class="overflow-x-auto">
-                <table class="min-w-full leading-normal">
-                    <thead>
-                        <tr>
-                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Date</th>
-                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Type</th>
-                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Category</th>
-                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Amount</th>
-                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        </tbody>
-                </table>
+            <div class="text-white mt-4">
+                <h2 class="text-lg opacity-90">Dashboard Overview</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 -mt-20">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="stat-card bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                    <i class="fas fa-wallet text-8xl"></i>
+                </div>
+                <p class="text-emerald-100 text-sm font-medium mb-1">Cash In Hand</p>
+                <h3 class="text-3xl font-bold" id="netCash">0 ৳</h3>
+                <div class="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">Net Balance</div>
+            </div>
+
+            <div class="stat-card bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                    <i class="fas fa-piggy-bank text-8xl"></i>
+                </div>
+                <p class="text-blue-100 text-sm font-medium mb-1">Total Assets</p>
+                <h3 class="text-3xl font-bold" id="totalAssets">0 ৳</h3>
+                <div class="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">Savings & Deposits</div>
+            </div>
+
+             <div class="stat-card bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                    <i class="fas fa-hand-holding-usd text-8xl"></i>
+                </div>
+                <p class="text-rose-100 text-sm font-medium mb-1">Total Liabilities</p>
+                <h3 class="text-3xl font-bold" id="totalLiabilities">0 ৳</h3>
+                <div class="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">Loans & Debts</div>
+            </div>
+
+             <div class="stat-card bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                    <i class="fas fa-shopping-cart text-8xl"></i>
+                </div>
+                <p class="text-amber-100 text-sm font-medium mb-1">Total Expenses</p>
+                <h3 class="text-3xl font-bold" id="totalExpense">0 ৳</h3>
+                <div class="mt-4 text-xs bg-white/20 inline-block px-2 py-1 rounded">Spending</div>
             </div>
         </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1">
+                <div class="glass-panel bg-white rounded-2xl shadow-xl p-6 sticky top-4">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b pb-3">
+                        <i class="fas fa-plus-circle text-indigo-600"></i> New Transaction
+                    </h2>
+                    
+                    <form id="entryForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Date</label>
+                            <input type="date" id="date" required class="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Transaction Type</label>
+                            <div class="relative">
+                                <select id="type" required class="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-lg px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer" onchange="updateCategories()">
+                                    <option value="Income">Income (+)</option>
+                                    <option value="Expense">Expense (-)</option>
+                                    <option value="Asset">Asset/Savings (Deposit)</option>
+                                    <option value="Liability">Loan Taken (Debt)</option>
+                                    <option value="Receivable">Loan Given (Receivable)</option>
+                                    <option value="Repayment">Loan Repayment (Pay Debt)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Category</label>
+                            <div class="relative">
+                                <select id="category" class="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-lg px-4 py-2 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
+                                    </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Amount (৳)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 font-bold">৳</span>
+                                <input type="number" id="amount" required placeholder="0.00" class="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-lg pl-8 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition font-bold text-lg">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Note</label>
+                            <input type="text" id="desc" placeholder="E.g. Monthly Grocery" class="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:shadow-lg transform active:scale-95 transition-all duration-200 mt-2">
+                            <i class="fas fa-save mr-2"></i> Save Record
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px]">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                        <h2 class="text-lg font-bold text-gray-700">Recent Transactions</h2>
+                        <span class="text-xs font-medium text-gray-400 bg-white px-2 py-1 rounded border">Last 10 entries</span>
+                    </div>
+
+                    <div id="loading" class="hidden flex justify-center items-center h-40">
+                        <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-10 w-10"></div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-xs font-semibold tracking-wide text-gray-500 uppercase border-b bg-gray-50">
+                                    <th class="px-4 py-3">Date</th>
+                                    <th class="px-4 py-3">Type</th>
+                                    <th class="px-4 py-3">Details</th>
+                                    <th class="px-4 py-3 text-right">Amount</th>
+                                    <th class="px-4 py-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="bg-white divide-y divide-gray-100">
+                                </tbody>
+                        </table>
+                        <div id="emptyState" class="hidden text-center py-10">
+                            <i class="fas fa-folder-open text-gray-300 text-4xl mb-3"></i>
+                            <p class="text-gray-400">No data found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
 
     <script>
-        // ********** REPLACE THIS LINK BELOW **********
+        // ********** PASTE YOUR GOOGLE SCRIPT URL BELOW **********
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUV6rvb_9ndnjLHiBgAwg0YJs0i7DXrUmIwfSbEUasmeHqzCnvylWibu1ixSGT0ayd/exec"; 
-        // *********************************************
+        // ********************************************************
 
-        // Categories Configuration
         const categories = {
             'Income': ['Salary', 'Business', 'Freelance', 'Gift', 'Others'],
-            'Expense': ['Food', 'Transport', 'Rent', 'Utilities', 'Shopping', 'Medical', 'Education'],
+            'Expense': ['Food', 'Transport', 'Rent', 'Utilities', 'Shopping', 'Medical', 'Education', 'Entertainment'],
             'Asset': ['Bank Deposit', 'DPS', 'FDR', 'Gold', 'Emergency Fund'],
             'Liability': ['Bank Loan', 'NGO Loan', 'Hand Loan (Person)', 'Credit Card'],
             'Receivable': ['Lent to Person', 'Due Payment'],
             'Repayment': ['Bank Loan Pay', 'NGO Loan Pay', 'Hand Loan Pay']
         };
 
-        // Initialize
         document.getElementById('date').valueAsDate = new Date();
         updateCategories();
         fetchData();
@@ -136,8 +218,6 @@
             const type = document.getElementById('type').value;
             const catSelect = document.getElementById('category');
             catSelect.innerHTML = "";
-            
-            // Add custom option capability if needed later, simplistic for now
             if (categories[type]) {
                 categories[type].forEach(cat => {
                     let option = document.createElement("option");
@@ -148,12 +228,13 @@
             }
         }
 
-        // Add Data
         document.getElementById('entryForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
             btn.disabled = true;
+            btn.classList.add('opacity-70');
 
             const formData = {
                 action: "add",
@@ -170,22 +251,24 @@
             })
             .then(response => response.text())
             .then(data => {
-                alert("Saved Successfully!");
+                // Show simplistic toast/alert
+                const amount = document.getElementById('amount').value;
+                alert(`✅ Saved: ${amount} Tk`); 
                 document.getElementById('entryForm').reset();
                 document.getElementById('date').valueAsDate = new Date();
                 updateCategories();
-                fetchData(); // Refresh table
+                fetchData(); 
             })
-            .catch(error => alert("Error: " + error))
+            .catch(error => alert("❌ Error: " + error))
             .finally(() => {
-                btn.innerHTML = 'Save Entry';
+                btn.innerHTML = originalText;
                 btn.disabled = false;
+                btn.classList.remove('opacity-70');
             });
         });
 
-        // Delete Data
         function deleteEntry(id) {
-            if(!confirm("Are you sure you want to delete this?")) return;
+            if(!confirm("Are you sure you want to delete this record?")) return;
 
             fetch(SCRIPT_URL, {
                 method: "POST",
@@ -197,15 +280,20 @@
             });
         }
 
-        // Fetch and Calculate Data
         function fetchData() {
             document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
             
             fetch(SCRIPT_URL)
             .then(response => response.json())
             .then(data => {
+                if(data.length === 0) document.getElementById('emptyState').classList.remove('hidden');
                 renderTable(data);
                 calculateSummary(data);
+                document.getElementById('loading').classList.add('hidden');
+            })
+            .catch(err => {
+                console.error(err);
                 document.getElementById('loading').classList.add('hidden');
             });
         }
@@ -213,80 +301,69 @@
         function renderTable(data) {
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = "";
-            // Show last 10 entries reversed
             const recent = data.slice().reverse().slice(0, 10);
 
             recent.forEach(row => {
                 const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50 transition duration-150";
                 tr.innerHTML = `
-                    <td class="px-5 py-2 border-b border-gray-200 bg-white text-sm">
-                        <p class="text-gray-900 whitespace-no-wrap">${new Date(row.date).toLocaleDateString()}</p>
+                    <td class="px-4 py-3 text-sm text-gray-600 font-medium">
+                        ${new Date(row.date).toLocaleDateString()}
                     </td>
-                    <td class="px-5 py-2 border-b border-gray-200 bg-white text-sm">
-                        <span class="relative inline-block px-3 py-1 font-semibold text-gray-900 leading-tight">
-                            <span aria-hidden class="absolute inset-0 opacity-50 rounded-full ${getTypeColor(row.type)}"></span>
-                            <span class="relative">${row.type}</span>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 text-xs font-semibold leading-tight rounded-full ${getBadgeColor(row.type)}">
+                            ${row.type}
                         </span>
                     </td>
-                    <td class="px-5 py-2 border-b border-gray-200 bg-white text-sm">
-                        <p class="text-gray-900 whitespace-no-wrap">${row.category}</p>
-                        <p class="text-gray-400 text-xs">${row.desc}</p>
+                    <td class="px-4 py-3 text-sm">
+                        <div class="font-semibold text-gray-700">${row.category}</div>
+                        <div class="text-xs text-gray-400">${row.desc}</div>
                     </td>
-                    <td class="px-5 py-2 border-b border-gray-200 bg-white text-sm">
-                        <p class="text-gray-900 whitespace-no-wrap font-bold">${row.amount}</p>
+                    <td class="px-4 py-3 text-right text-sm font-bold text-gray-700">
+                        ${parseFloat(row.amount).toLocaleString()} ৳
                     </td>
-                    <td class="px-5 py-2 border-b border-gray-200 bg-white text-sm">
-                        <button onclick="deleteEntry('${row.id}')" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteEntry('${row.id}')" class="text-red-400 hover:text-red-600 transition bg-red-50 hover:bg-red-100 p-2 rounded-full w-8 h-8 flex items-center justify-center mx-auto shadow-sm">
+                            <i class="fas fa-trash-alt text-xs"></i>
+                        </button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        function getTypeColor(type) {
-            if(type === 'Income' || type === 'Repayment') return 'bg-green-200';
-            if(type === 'Expense') return 'bg-red-200';
-            if(type === 'Asset') return 'bg-blue-200';
-            if(type === 'Liability') return 'bg-orange-200';
-            return 'bg-gray-200';
+        function getBadgeColor(type) {
+            switch(type) {
+                case 'Income': return 'text-green-700 bg-green-100';
+                case 'Expense': return 'text-red-700 bg-red-100';
+                case 'Asset': return 'text-blue-700 bg-blue-100';
+                case 'Liability': return 'text-rose-700 bg-rose-100';
+                case 'Receivable': return 'text-purple-700 bg-purple-100';
+                case 'Repayment': return 'text-teal-700 bg-teal-100';
+                default: return 'text-gray-700 bg-gray-100';
+            }
         }
 
         function calculateSummary(data) {
-            let income = 0;
-            let expense = 0;
-            let assets = 0;
-            let liabilities = 0;
-            let repayment = 0;
+            let income = 0, expense = 0, assets = 0, liabilities = 0, repayment = 0;
+            let totalIn = 0, totalOut = 0;
 
             data.forEach(d => {
                 let amt = parseFloat(d.amount);
                 if (d.type === 'Income') income += amt;
                 if (d.type === 'Expense') expense += amt;
-                if (d.type === 'Asset') assets += amt; // Deposits
-                if (d.type === 'Liability') liabilities += amt; // Loans Taken
-                if (d.type === 'Receivable') assets += amt; // Money people owe me is an asset
+                if (d.type === 'Asset') assets += amt;
+                if (d.type === 'Liability') liabilities += amt;
+                if (d.type === 'Receivable') assets += amt; 
                 if (d.type === 'Repayment') {
-                    liabilities -= amt; // Paying back loan reduces liability
-                    // Note: Repayment also reduces Cash, logically handle below
+                    liabilities -= amt; 
                 } 
+
+                if(['Income', 'Liability'].includes(d.type)) totalIn += amt;
+                if(['Expense', 'Asset', 'Receivable', 'Repayment'].includes(d.type)) totalOut += amt;
             });
 
-            // Logic: 
-            // Cash = Income - Expense - Assets(Deposited) + Liabilities(Loan Taken) - Repayments - Receivables(Lent out)
-            let cash = income - expense - assets + liabilities - repayment; // Simplified logic, adjust as needed
-
-            // Or simpler visualization based on categories:
-            // Net Cash = (Income + Loan Taken) - (Expense + Asset Deposit + Loan Given + Loan Repayment)
-            // Let's iterate again for pure Cash Flow
-            let totalIn = 0;
-            let totalOut = 0;
-            
-            data.forEach(d => {
-                let amt = parseFloat(d.amount);
-                if(['Income', 'Liability'].includes(d.type)) totalIn += amt; // Money coming to hand
-                if(['Expense', 'Asset', 'Receivable', 'Repayment'].includes(d.type)) totalOut += amt; // Money leaving hand
-            });
-            
+            // Smooth counter animation could be added here, but text update is instant
             document.getElementById('netCash').innerText = (totalIn - totalOut).toLocaleString() + ' ৳';
             document.getElementById('totalAssets').innerText = assets.toLocaleString() + ' ৳';
             document.getElementById('totalLiabilities').innerText = liabilities.toLocaleString() + ' ৳';
